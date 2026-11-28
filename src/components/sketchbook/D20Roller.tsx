@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 const ROLL_MS = 900;
 export const SHAKE_EVENT = 'sketchbook:shake';
 
-function Die({ value, rolling }: { value: number | null; rolling: boolean }) {
+export function Die({ value, rolling }: { value: number | null; rolling: boolean }) {
   return (
     <svg viewBox="0 0 100 100" className={`w-full drop-shadow-[0_8px_8px_rgba(10,5,0,0.55)] ${rolling ? 'animate-[d20-roll_900ms_cubic-bezier(0.3,0.9,0.4,1)]' : ''}`} aria-hidden="true">
       <polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#4A2160" />

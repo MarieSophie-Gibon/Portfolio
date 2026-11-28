@@ -18,6 +18,7 @@ import { HiddenFooter } from './HiddenFooter';
 import { DoodlesSketchbook } from './DoodlesSketchbook';
 import { Passport, type PassportEntry } from './Passport';
 import { D20Roller, SHAKE_EVENT } from './D20Roller';
+import { TavernGame } from '@/components/game/TavernGame';
 import { usePassport } from '@/lib/usePassport';
 import { AddStickerButton, DeskItemsLayer, StickerLayer, newStickerId } from './DeskItemsLayer';
 
@@ -191,6 +192,10 @@ export function SketchbookStage() {
   const [doodlesOpen, setDoodlesOpen] = useState(false);
   const openDoodles = useCallback(() => setDoodlesOpen(true), []);
   const closeDoodles = useCallback(() => setDoodlesOpen(false), []);
+  // Mini-jeu « Taverne du d20 » (figurine posée à côté du dé).
+  const [gameOpen, setGameOpen] = useState(false);
+  const openGame = useCallback(() => setGameOpen(true), []);
+  const closeGame = useCallback(() => setGameOpen(false), []);
 
   /* ---------------- Passeport de voyage ---------------- */
   const passport = usePassport();
@@ -253,7 +258,7 @@ export function SketchbookStage() {
   }, [scale]);
 
   const modalOpenRef = useRef(false);
-  modalOpenRef.current = moreTarget !== null || doodlesOpen; // pas de navigation sous une feuille / le carnet de croquis
+  modalOpenRef.current = moreTarget !== null || doodlesOpen || gameOpen; // pas de navigation sous une feuille / le carnet de croquis
   const editingRef = useRef(false);
   editingRef.current = editing;
 
@@ -655,6 +660,7 @@ export function SketchbookStage() {
       {/* Petits plaisirs du bureau (coin bas gauche) */}
       <Passport entries={passportEntries} visited={passport.visited} fresh={passport.fresh} onReset={passport.reset} />
       <D20Roller />
+      <TavernGame open={gameOpen} onOpen={openGame} onClose={closeGame} />
 
       {hasDoodles && <DoodlesSketchbook open={doodlesOpen} onOpen={openDoodles} onClose={closeDoodles} />}
 
