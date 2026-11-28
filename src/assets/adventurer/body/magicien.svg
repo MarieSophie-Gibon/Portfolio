@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 96" width="64" height="96">
+  <g stroke="#4A2A22" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <g>
+      <path d="M20.5 88.5 Q24 86 30 88 L31 92 L19 92 Z" fill="#5B3F8C" />
+      <path d="M43.5 88.5 Q40 86 34 88 L33 92 L45 92 Z" fill="#5B3F8C" />
+      <path d="M21.5 53 Q32 50 42.5 53 L47.5 89 Q32 92 16.5 89 Z" fill="#A08BD0" />
+      <path d="M17.2 85 Q32 88 46.8 85 L47.5 89 Q32 92 16.5 89 Z" fill="#E9C877" />
+      <g fill="#F6DD9A" stroke="none">
+        <path d="M25.5 60.8 L26.16 62.34 L27.7 63 L26.16 63.66 L25.5 65.2 L24.84 63.66 L23.3 63 L24.84 62.34 Z" />
+        <path d="M39 75.8 L39.66 77.34 L41.2 78 L39.66 78.66 L39 80.2 L38.34 78.66 L36.8 78 L38.34 77.34 Z" />
+        <path d="M28.5 79.2 L29.04 80.46 L30.3 81 L29.04 81.54 L28.5 82.8 L27.96 81.54 L26.7 81 L27.96 80.46 Z" />
+        <path d="M39.5 57.2 L40.04 58.46 L41.3 59 L40.04 59.54 L39.5 60.8 L38.96 59.54 L37.7 59 L38.96 58.46 Z" />
+      </g>
+      <path d="M19 70 Q32 74 45 70" fill="none" stroke="#E9C877" stroke-width="1.8" />
+      <path d="M22 54 L13.5 66 L20.5 69.5 L25.5 60 Z" fill="#8C76BE" />
+      <path d="M42 54 L50.5 66 L43.5 69.5 L38.5 60 Z" fill="#8C76BE" />
+      <path d="M50 92 L58 46" stroke="#7A4528" stroke-width="2.6" />
+      <circle cx="58.6" cy="42.5" r="3.8" fill="#6FD6E8" />
+      <path d="M61.5 32.6 L62.22 34.28 L63.9 35 L62.22 35.72 L61.5 37.4 L60.78 35.72 L59.1 35 L60.78 34.28 Z" fill="#00C8E0" stroke="none" />
+      <circle cx="16.5" cy="67" r="3.6" fill="#00FF00" />
+      <circle cx="53" cy="66" r="3.6" fill="#00FF00" />
+    </g>
+  </g>
+</svg>
