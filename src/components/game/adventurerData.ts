@@ -7,7 +7,7 @@
 export type Action = 'attaque' | 'magie' | 'ruse';
 export type Stats = Record<Action, number>;
 
-export type RaceId = 'humain' | 'elfe' | 'nain' | 'orc' | 'halfelin';
+export type RaceId = 'humain' | 'elfe' | 'nain' | 'orc' | 'halfelin' | 'tieffelin';
 export type HairId = 'court' | 'long' | 'chignon' | 'crete' | 'aucun';
 export type ClassId = 'guerrier' | 'pretre' | 'magicien' | 'voleur';
 
@@ -33,8 +33,9 @@ export const RACES: { id: RaceId; label: string; skins: string[] }[] = [
   { id: 'humain', label: 'Humain', skins: ['#F4D3B5', '#D9A47C', '#A9714B', '#6E4630'] },
   { id: 'elfe', label: 'Elfe', skins: ['#F7E1CC', '#E3C2A0', '#C9B8E0', '#8C6A9E'] },
   { id: 'nain', label: 'Nain', skins: ['#F0C6A4', '#D49A72', '#9C6844'] },
-  { id: 'orc', label: 'Orc', skins: ['#9DB77A', '#7C9A5C', '#8FA39A'] },
+  { id: 'orc', label: 'Orc', skins: ['#A3BE7E', '#86A564', '#94A89E'] },
   { id: 'halfelin', label: 'Halfelin', skins: ['#F6D6BC', '#E0AE86', '#B47E57'] },
+  { id: 'tieffelin', label: 'Tieffelin', skins: ['#E0705A', '#C9668F', '#9A6BC0', '#6F8FCF'] },
 ];
 
 export const HAIRS: { id: HairId; label: string }[] = [
