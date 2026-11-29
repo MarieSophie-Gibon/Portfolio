@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { Adventurer, EnemyId } from './adventurerData';
+import { adventurerTitle, appearance, type Adventurer, type EnemyId } from './adventurerData';
 import { Layer, hasLayer } from './svgLayers';
 
 /* ==================================================================
@@ -15,12 +15,13 @@ import { Layer, hasLayer } from './svgLayers';
  * ================================================================== */
 
 export function adventurerLayers(a: Adventurer): string[] {
+  const look = appearance(a);
   return [
-    `hair/back-${a.hair}`,
+    `hair/back-${look.hair}`,
     `body/${a.classId}`,
     `head/${a.race}`,
-    `race-extra/${a.race}`,
-    `hair/front-${a.hair}`,
+    ...(look.showExtra ? [`race-extra/${a.race}`] : []),
+    `hair/front-${look.hair}`,
     `race-top/${a.race}`,
     `headgear/${a.classId}`,
   ];
@@ -42,13 +43,14 @@ interface AvatarProps {
 }
 
 export function AdventurerAvatar({ adventurer: a, className, title }: AvatarProps) {
+  const look = appearance(a);
   return (
     <svg
       viewBox="0 0 64 96"
       className={className}
       role="img"
-      aria-label={title ?? a.name}
-      style={{ '--skin': a.skin, color: a.hairColor } as CSSProperties}
+      aria-label={title ?? adventurerTitle(a)}
+      style={{ '--skin': look.skin, color: look.hairColor } as CSSProperties}
     >
       {adventurerLayers(a).map((name) => (
         <Layer key={name} name={name} />

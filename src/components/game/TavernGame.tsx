@@ -8,11 +8,11 @@ import {
   CLASSES,
   DEFAULT_ADVENTURER,
   ENEMIES,
-  HAIRS,
-  HAIR_COLORS,
   RACES,
+  SEXES,
+  adventurerTitle,
   classById,
-  raceById,
+  sanitizeAdventurer,
   type Action,
   type Adventurer,
 } from './adventurerData';
@@ -39,7 +39,7 @@ const ACTION_ICON: Record<Action, typeof Sword> = { attaque: Sword, magie: Spark
 function loadAdventurer(): Adventurer {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...DEFAULT_ADVENTURER, ...(JSON.parse(raw) as Partial<Adventurer>) };
+    if (raw) return sanitizeAdventurer(JSON.parse(raw));
   } catch {
     /* stockage indisponible : on garde le perso par défaut */
   }
@@ -63,39 +63,6 @@ function useAdventurer() {
 /* Petits éléments d'interface                                         */
 /* ------------------------------------------------------------------ */
 
-function Label({ children }: { children: ReactNode }) {
-  return <p className="t-pixel mb-1 text-[10px] text-ink-soft">{children}</p>;
-}
-
-function Chip({ active, disabled, onClick, children }: { active: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={active}
-      className={`rounded-md border-[1.5px] px-2 py-0.5 text-[12px] font-semibold transition-transform disabled:cursor-not-allowed disabled:opacity-40 ${
-        active ? '-rotate-1 border-ink bg-ink text-page shadow-[2px_2px_0_#C0703A]' : 'border-ink/40 bg-white/50 text-ink hover:-translate-y-0.5 hover:border-ink'
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Swatch({ color, active, onClick, label }: { color: string; active: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      aria-pressed={active}
-      className={`h-6 w-6 rounded-full border-[1.5px] border-ink transition-transform hover:scale-110 ${active ? 'scale-110 ring-2 ring-[#C0703A] ring-offset-2 ring-offset-page' : ''}`}
-      style={{ backgroundColor: color }}
-    />
-  );
-}
-
 function Hearts({ hp, max, tone }: { hp: number; max: number; tone: 'player' | 'enemy' }) {
   return (
     <div className="flex justify-center gap-0.5" aria-label={`${hp} PV sur ${max}`}>
@@ -112,12 +79,39 @@ function Hearts({ hp, max, tone }: { hp: number; max: number; tone: 'player' | '
 const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 
 /* ------------------------------------------------------------------ */
-/* Page gauche : création du personnage                                */
+/* Page gauche : création du personnage en 3 étapes                   */
 /* ------------------------------------------------------------------ */
 
+type Step = 0 | 1 | 2;
+const STEPS = ['Sexe', 'Race', 'Classe'] as const;
+
+/** Carte de choix avec l'aperçu de l'avatar si on la sélectionne. */
+function ChoiceCard({ preview, label, sub, active, disabled, onClick }: { preview: Adventurer; label: string; sub?: string; active: boolean; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={active}
+      className={`group flex flex-col items-center gap-1 rounded-lg border-[1.5px] px-1.5 pb-1.5 pt-2 transition-transform disabled:cursor-not-allowed disabled:opacity-40 ${
+        active ? '-rotate-1 border-ink bg-white/70 shadow-[3px_3px_0_#C0703A]' : 'border-ink/35 bg-white/35 hover:-translate-y-0.5 hover:border-ink'
+      }`}
+    >
+      <AdventurerAvatar adventurer={preview} className="h-auto w-[52px] transition-transform group-hover:scale-105 sm:w-[60px]" />
+      <span className="t-fantasy text-[13px] leading-tight text-ink">{label}</span>
+      {sub && <span className="t-pixel text-[8px] leading-tight text-ink-soft">{sub}</span>}
+    </button>
+  );
+}
+
 function CharacterCreator({ adventurer: a, update, locked }: { adventurer: Adventurer; update: (p: Partial<Adventurer>) => void; locked: boolean }) {
-  const race = raceById(a.race);
+  const [step, setStep] = useState<Step>(0);
   const cls = classById(a.classId);
+  const choose = (patch: Partial<Adventurer>) => {
+    update(patch);
+    setStep((s) => (s < 2 ? ((s + 1) as Step) : s));
+  };
+
   return (
     <div className="flex h-full flex-col gap-3">
       <header>
@@ -125,82 +119,88 @@ function CharacterCreator({ adventurer: a, update, locked }: { adventurer: Adven
         <h2 className="t-fantasy text-[24px] leading-tight text-ink">La Taverne du d20</h2>
       </header>
 
-      <div className="flex min-h-0 flex-1 gap-4 max-sm:flex-col">
-        <div className="flex shrink-0 flex-col items-center sm:w-[34%]">
-          <div className="relative w-full max-w-[170px] max-sm:max-w-[130px]">
-            <AdventurerAvatar adventurer={a} className="w-full drop-shadow-[2px_3px_0_rgba(42,31,26,0.15)]" />
+      {/* Étapes */}
+      <nav aria-label="Étapes de création" className="flex items-center gap-1.5">
+        {STEPS.map((label, i) => (
+          <div key={label} className="flex items-center gap-1.5">
+            {i > 0 && <span className="h-px w-4 bg-ink/40" />}
+            <button
+              type="button"
+              onClick={() => setStep(i as Step)}
+              aria-current={step === i ? 'step' : undefined}
+              className={`flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-semibold transition-colors ${step === i ? 'bg-ink text-page' : 'text-ink-soft hover:text-ink'}`}
+            >
+              <span className={`t-pixel flex h-4 w-4 items-center justify-center rounded-full text-[9px] ${step === i ? 'bg-page text-ink' : 'border border-ink/50'}`}>{i + 1}</span>
+              {label}
+            </button>
           </div>
-          <input
-            value={a.name}
-            maxLength={24}
-            onChange={(e) => update({ name: e.target.value })}
-            aria-label="Nom de l'aventurier"
-            className="t-hand mt-1 w-full border-b-[1.5px] border-dashed border-ink/50 bg-transparent text-center text-[22px] text-ink outline-none focus:border-[#C0703A]"
-          />
-          <p className="t-pixel mt-1 text-center text-[10px] text-ink-soft">
-            {race.label} · {cls.label}
-          </p>
+        ))}
+      </nav>
+
+      <div className="flex min-h-0 flex-1 gap-4 max-sm:flex-col">
+        {/* Aperçu + fiche */}
+        <div className="flex shrink-0 flex-col items-center gap-1 sm:w-[36%]">
+          <AdventurerAvatar adventurer={a} className="w-full max-w-[150px] drop-shadow-[2px_3px_0_rgba(42,31,26,0.15)] max-sm:max-w-[110px]" />
+          <p className="t-hand text-center text-[21px] leading-none text-ink">{adventurerTitle(a)}</p>
+          <div className="mt-1 w-full rounded-md border-[1.5px] border-ink/70 bg-white/40 px-2.5 py-1.5 text-[12px] text-ink">
+            <p className="t-pixel flex flex-wrap justify-center gap-x-3 text-[10px]">
+              <span>ATQ {signed(cls.stats.attaque)}</span>
+              <span>MAG {signed(cls.stats.magie)}</span>
+              <span>RUS {signed(cls.stats.ruse)}</span>
+              <span>PV {cls.hp}</span>
+            </p>
+            <p className="mt-0.5 text-center text-ink-soft">{cls.perk}</p>
+          </div>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <div>
-            <Label>Race (tête)</Label>
-            <div className="flex flex-wrap gap-1.5">
+        {/* Choix de l'étape en cours */}
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <p className="t-pixel text-[10px] text-ink-soft">
+            Étape {step + 1} / 3 — {['Qui êtes-vous ?', 'De quel peuple venez-vous ?', 'Quelle est votre vocation ?'][step]}
+          </p>
+          {locked && <p className="text-[12px] italic text-[#9E3B32]">Personnage verrouillé pendant le combat.</p>}
+
+          {step === 0 && (
+            <div className="grid grid-cols-2 gap-2">
+              {SEXES.map((x) => (
+                <ChoiceCard key={x.id} preview={{ ...a, sex: x.id }} label={x.label} active={a.sex === x.id} disabled={locked} onClick={() => choose({ sex: x.id })} />
+              ))}
+            </div>
+          )}
+          {step === 1 && (
+            <div className="grid grid-cols-3 gap-2">
               {RACES.map((r) => (
-                <Chip key={r.id} active={a.race === r.id} onClick={() => update({ race: r.id, skin: r.skins.includes(a.skin) ? a.skin : r.skins[0] })}>
-                  {r.label}
-                </Chip>
+                <ChoiceCard key={r.id} preview={{ ...a, race: r.id }} label={r.label[a.sex]} active={a.race === r.id} disabled={locked} onClick={() => choose({ race: r.id })} />
               ))}
             </div>
-          </div>
-          <div>
-            <Label>Teint</Label>
-            <div className="flex flex-wrap gap-2">
-              {race.skins.map((s, i) => (
-                <Swatch key={s} color={s} active={a.skin === s} onClick={() => update({ skin: s })} label={`Teint ${i + 1}`} />
-              ))}
-            </div>
-          </div>
-          <div>
-            <Label>Coiffure</Label>
-            <div className="flex flex-wrap gap-1.5">
-              {HAIRS.map((h) => (
-                <Chip key={h.id} active={a.hair === h.id} onClick={() => update({ hair: h.id })}>
-                  {h.label}
-                </Chip>
-              ))}
-            </div>
-          </div>
-          <div>
-            <Label>Couleur des cheveux</Label>
-            <div className="flex flex-wrap items-center gap-2">
-              {HAIR_COLORS.map((c) => (
-                <Swatch key={c} color={c} active={a.hairColor.toLowerCase() === c.toLowerCase()} onClick={() => update({ hairColor: c })} label={`Cheveux ${c}`} />
-              ))}
-              <label className="relative h-6 w-6 cursor-pointer overflow-hidden rounded-full border-[1.5px] border-dashed border-ink" title="Couleur libre">
-                <input type="color" value={a.hairColor} onChange={(e) => update({ hairColor: e.target.value })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Couleur libre" />
-                <span className="pointer-events-none flex h-full items-center justify-center text-[13px] leading-none text-ink">+</span>
-              </label>
-            </div>
-          </div>
-          <div>
-            <Label>Classe (corps){locked && ' — verrouillée pendant le combat'}</Label>
-            <div className="flex flex-wrap gap-1.5">
+          )}
+          {step === 2 && (
+            <div className="grid grid-cols-2 gap-2">
               {CLASSES.map((c) => (
-                <Chip key={c.id} active={a.classId === c.id} disabled={locked && a.classId !== c.id} onClick={() => update({ classId: c.id })}>
-                  {c.label}
-                </Chip>
+                <ChoiceCard
+                  key={c.id}
+                  preview={{ ...a, classId: c.id }}
+                  label={c.label[a.sex]}
+                  sub={`ATQ ${signed(c.stats.attaque)} · MAG ${signed(c.stats.magie)} · RUS ${signed(c.stats.ruse)}`}
+                  active={a.classId === c.id}
+                  disabled={locked}
+                  onClick={() => choose({ classId: c.id })}
+                />
               ))}
             </div>
-            <div className="mt-2 rounded-md border-[1.5px] border-ink/70 bg-white/40 px-2.5 py-1.5 text-[12px] text-ink">
-              <p className="t-pixel flex flex-wrap gap-x-3 text-[10px]">
-                <span>ATQ {signed(cls.stats.attaque)}</span>
-                <span>MAG {signed(cls.stats.magie)}</span>
-                <span>RUS {signed(cls.stats.ruse)}</span>
-                <span>PV {cls.hp}</span>
-              </p>
-              <p className="mt-0.5 text-ink-soft">{cls.perk}</p>
-            </div>
+          )}
+
+          <div className="mt-auto flex items-center justify-between pt-1 text-[12px] font-semibold">
+            <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1) as Step)} disabled={step === 0} className="text-ink-soft hover:text-ink disabled:invisible">
+              ← Précédent
+            </button>
+            {step < 2 ? (
+              <button type="button" onClick={() => setStep((s) => Math.min(2, s + 1) as Step)} className="text-ink-soft hover:text-ink">
+                Suivant →
+              </button>
+            ) : (
+              <span className="t-hand text-[17px] font-normal text-[#4E6B34]">{a.sex === 'femme' ? 'Prête' : 'Prêt'} pour le donjon !</span>
+            )}
           </div>
         </div>
       </div>
@@ -395,7 +395,7 @@ function Duel({ adventurer, onLockChange }: { adventurer: Adventurer; onLockChan
             <AdventurerAvatar adventurer={adventurer} className="w-full" />
           </div>
           <Hearts hp={b.playerHp} max={cls.hp} tone="player" />
-          <figcaption className="t-hand max-w-full truncate text-[17px] leading-none text-ink">{adventurer.name || 'Vous'}</figcaption>
+          <figcaption className="t-hand max-w-full truncate text-[17px] leading-none text-ink">{adventurerTitle(adventurer)}</figcaption>
         </figure>
         <div className="flex flex-col items-center gap-1 pb-6">
           <div className="flex items-center gap-1.5">
@@ -494,7 +494,7 @@ function Duel({ adventurer, onLockChange }: { adventurer: Adventurer; onLockChan
             <>
               <Crown className="h-8 w-8 fill-[#E9C877] text-[#7A5A12]" />
               <p className="t-fantasy text-[18px] text-ink">Le dragon est vaincu !</p>
-              <p className="t-hand text-[19px] text-ink-soft">On chantera longtemps la légende de {adventurer.name || 'notre héros'}.</p>
+              <p className="t-hand text-[19px] text-ink-soft">On chantera longtemps les exploits {adventurer.sex === 'femme' ? 'de la' : 'du'} {adventurerTitle(adventurer).toLowerCase()}.</p>
             </>
           ) : (
             <>

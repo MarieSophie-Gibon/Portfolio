@@ -11,14 +11,19 @@ export type RaceId = 'humain' | 'elfe' | 'nain' | 'orc' | 'halfelin' | 'tieffeli
 export type HairId = 'court' | 'long' | 'chignon' | 'crete' | 'aucun';
 export type ClassId = 'guerrier' | 'pretre' | 'magicien' | 'voleur';
 
+export type Sex = 'femme' | 'homme';
+
+/** Le joueur ne choisit que 3 choses : sexe, race, classe. */
 export interface Adventurer {
-  name: string;
+  sex: Sex;
   race: RaceId;
-  skin: string;
-  hair: HairId;
-  hairColor: string;
   classId: ClassId;
 }
+
+export const SEXES: { id: Sex; label: string }[] = [
+  { id: 'femme', label: 'Femme' },
+  { id: 'homme', label: 'Homme' },
+];
 
 export const ACTIONS: { id: Action; label: string; hint: string }[] = [
   { id: 'attaque', label: 'Attaque', hint: 'bat la Magie' },
@@ -29,28 +34,29 @@ export const ACTIONS: { id: Action; label: string; hint: string }[] = [
 /** Triangle façon jankenpon : la clé bat la valeur. */
 export const BEATS: Record<Action, Action> = { attaque: 'magie', magie: 'ruse', ruse: 'attaque' };
 
-export const RACES: { id: RaceId; label: string; skins: string[] }[] = [
-  { id: 'humain', label: 'Humain', skins: ['#F4D3B5', '#D9A47C', '#A9714B', '#6E4630'] },
-  { id: 'elfe', label: 'Elfe', skins: ['#F7E1CC', '#E3C2A0', '#C9B8E0', '#8C6A9E'] },
-  { id: 'nain', label: 'Nain', skins: ['#F0C6A4', '#D49A72', '#9C6844'] },
-  { id: 'orc', label: 'Orc', skins: ['#A3BE7E', '#86A564', '#94A89E'] },
-  { id: 'halfelin', label: 'Halfelin', skins: ['#F6D6BC', '#E0AE86', '#B47E57'] },
-  { id: 'tieffelin', label: 'Tieffelin', skins: ['#E0705A', '#C9668F', '#9A6BC0', '#6F8FCF'] },
-];
+export interface RaceDef {
+  id: RaceId;
+  label: Record<Sex, string>;
+  /** Apparence fixée par la race (plus de personnalisation libre). */
+  skin: string;
+  hairColor: string;
+  hair: Record<Sex, HairId>;
+  /** Calque race-extra (ex. barbe) réservé à un sexe. */
+  extraFor?: Sex;
+}
 
-export const HAIRS: { id: HairId; label: string }[] = [
-  { id: 'court', label: 'Court' },
-  { id: 'long', label: 'Long' },
-  { id: 'chignon', label: 'Chignon' },
-  { id: 'crete', label: 'Crête' },
-  { id: 'aucun', label: 'Chauve' },
+export const RACES: RaceDef[] = [
+  { id: 'humain', label: { femme: 'Humaine', homme: 'Humain' }, skin: '#F1CBA8', hairColor: '#6B3F22', hair: { femme: 'long', homme: 'court' } },
+  { id: 'elfe', label: { femme: 'Elfe', homme: 'Elfe' }, skin: '#F7E1CC', hairColor: '#E9C877', hair: { femme: 'long', homme: 'court' } },
+  { id: 'nain', label: { femme: 'Naine', homme: 'Nain' }, skin: '#E8B48E', hairColor: '#C0703A', hair: { femme: 'chignon', homme: 'court' }, extraFor: 'homme' },
+  { id: 'orc', label: { femme: 'Orque', homme: 'Orc' }, skin: '#A3BE7E', hairColor: '#2A1F1A', hair: { femme: 'chignon', homme: 'crete' } },
+  { id: 'halfelin', label: { femme: 'Halfeline', homme: 'Halfelin' }, skin: '#F6D6BC', hairColor: '#8A4B26', hair: { femme: 'long', homme: 'court' } },
+  { id: 'tieffelin', label: { femme: 'Tieffeline', homme: 'Tieffelin' }, skin: '#E0705A', hairColor: '#F3E3C0', hair: { femme: 'long', homme: 'court' } },
 ];
-
-export const HAIR_COLORS = ['#2A1F1A', '#6B3F22', '#C0703A', '#E9C877', '#EDE6D8', '#FF1E7A', '#8B5CF6', '#00A8BF'];
 
 export interface ClassDef {
   id: ClassId;
-  label: string;
+  label: Record<Sex, string>;
   stats: Stats;
   hp: number;
   /** Capacité spéciale (texte affiché sur la fiche). */
@@ -58,10 +64,10 @@ export interface ClassDef {
 }
 
 export const CLASSES: ClassDef[] = [
-  { id: 'guerrier', label: 'Guerrier', stats: { attaque: 4, magie: 0, ruse: 1 }, hp: 5, perk: 'Robuste : 5 PV au lieu de 4.' },
-  { id: 'pretre', label: 'Prêtre', stats: { attaque: 2, magie: 2, ruse: 0 }, hp: 4, perk: 'Prière : soigne 1 PV, une fois par combat.' },
-  { id: 'magicien', label: 'Magicien', stats: { attaque: 0, magie: 4, ruse: 1 }, hp: 4, perk: 'Arcanes : un 20 naturel en Magie inflige 3 dégâts.' },
-  { id: 'voleur', label: 'Voleur', stats: { attaque: 1, magie: 0, ruse: 4 }, hp: 4, perk: 'Chanceux : relance son premier 1 naturel du combat.' },
+  { id: 'guerrier', label: { femme: 'Guerrière', homme: 'Guerrier' }, stats: { attaque: 4, magie: 0, ruse: 1 }, hp: 5, perk: 'Robuste : 5 PV au lieu de 4.' },
+  { id: 'pretre', label: { femme: 'Prêtresse', homme: 'Prêtre' }, stats: { attaque: 2, magie: 2, ruse: 0 }, hp: 4, perk: 'Prière : soigne 1 PV, une fois par combat.' },
+  { id: 'magicien', label: { femme: 'Magicienne', homme: 'Magicien' }, stats: { attaque: 0, magie: 4, ruse: 1 }, hp: 4, perk: 'Arcanes : un 20 naturel en Magie inflige 3 dégâts.' },
+  { id: 'voleur', label: { femme: 'Voleuse', homme: 'Voleur' }, stats: { attaque: 1, magie: 0, ruse: 4 }, hp: 4, perk: 'Chanceux : relance son premier 1 naturel du combat.' },
 ];
 
 export type EnemyId = 'gobelin' | 'ogre' | 'dragon';
@@ -83,14 +89,31 @@ export const ENEMIES: EnemyDef[] = [
   { id: 'dragon', name: 'Dragon ancien', stats: { attaque: 1, magie: 2, ruse: 1 }, hp: 4, weights: { attaque: 2, magie: 3, ruse: 2 }, tell: "Ses écailles crépitent d'énergie arcanique." },
 ];
 
-export const DEFAULT_ADVENTURER: Adventurer = {
-  name: 'Aventurière',
-  race: 'elfe',
-  skin: RACES[1].skins[0],
-  hair: 'long',
-  hairColor: HAIR_COLORS[2],
-  classId: 'magicien',
-};
+export const DEFAULT_ADVENTURER: Adventurer = { sex: 'femme', race: 'elfe', classId: 'magicien' };
 
 export const classById = (id: ClassId) => CLASSES.find((c) => c.id === id) ?? CLASSES[0];
 export const raceById = (id: RaceId) => RACES.find((r) => r.id === id) ?? RACES[0];
+
+/** Apparence dérivée des 3 choix (utilisée par l'avatar). */
+export function appearance(a: Adventurer) {
+  const race = raceById(a.race);
+  return {
+    skin: race.skin,
+    hairColor: race.hairColor,
+    hair: race.hair[a.sex],
+    showExtra: !race.extraFor || race.extraFor === a.sex,
+  };
+}
+
+/** « Magicienne elfe », « Guerrier nain »… */
+export const adventurerTitle = (a: Adventurer) => `${classById(a.classId).label[a.sex]} ${raceById(a.race).label[a.sex].toLowerCase()}`;
+
+/** Remet d'aplomb un perso lu depuis le stockage local (anciennes versions, valeurs inconnues). */
+export function sanitizeAdventurer(raw: unknown): Adventurer {
+  const o = (raw ?? {}) as Partial<Adventurer>;
+  return {
+    sex: SEXES.some((x) => x.id === o.sex) ? (o.sex as Sex) : DEFAULT_ADVENTURER.sex,
+    race: RACES.some((x) => x.id === o.race) ? (o.race as RaceId) : DEFAULT_ADVENTURER.race,
+    classId: CLASSES.some((x) => x.id === o.classId) ? (o.classId as ClassId) : DEFAULT_ADVENTURER.classId,
+  };
+}

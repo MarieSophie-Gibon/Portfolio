@@ -34,12 +34,14 @@ coiffure n'a rien derrière).
 
 ## Couleurs personnalisables
 
-Dessine avec ces deux couleurs repères, elles sont remplacées automatiquement :
+Dessine avec ces deux couleurs repères, elles sont remplacées automatiquement
+(teint, couleur et coupe de cheveux par race et par sexe : `RACES` dans
+`adventurerData.ts`) :
 
 | Couleur repère       | Devient                                   |
 | -------------------- | ----------------------------------------- |
-| `#FF00FF` (magenta)  | couleur des cheveux choisie par le joueur |
-| `#00FF00` (vert)     | teint choisi par le joueur                |
+| `#FF00FF` (magenta)  | couleur des cheveux de la race            |
+| `#00FF00` (vert)     | teint de la race                          |
 
 Les reflets / ombres peuvent rester en couleurs fixes semi-transparentes
 (ex. `rgba(255,255,255,0.55)`), ils s'adaptent à toutes les teintes.
