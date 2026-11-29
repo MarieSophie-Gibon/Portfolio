@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#4A2A22" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- robe de petit sorcier -->
+    <path d="M12 64 Q32 44 52 64 Z" fill="#6B4A8A" />
+    <path d="M24 52 Q32 57 40 52" fill="none" stroke="#E9C877" stroke-width="1.4" />
+    <circle cx="32" cy="56" r="2" fill="#E9C877" />
+    <!-- petites cornes -->
+    <path d="M22 22 L17 9 L27 18 Z" fill="#EDE6D8" />
+    <path d="M42 22 L47 9 L37 18 Z" fill="#EDE6D8" />
+    <!-- collerette d'écailles -->
+    <path d="M13 30 L6 26 L12 35 L5 37 L14 41 Z" fill="#B85A3A" />
+    <path d="M51 30 L58 26 L52 35 L59 37 L50 41 Z" fill="#B85A3A" />
+    <!-- tête + museau -->
+    <ellipse cx="32" cy="32" rx="18" ry="15" fill="#D9774A" />
+    <ellipse cx="32" cy="42" rx="10" ry="6.5" fill="#E89A6C" />
+    <path d="M26 21 q3 -2.5 6 0 q3 -2.5 6 0" fill="none" stroke-width="1" />
+    <!-- grands yeux -->
+    <ellipse cx="24" cy="31" rx="4.5" ry="5" fill="#FFE27A" />
+    <ellipse cx="40" cy="31" rx="4.5" ry="5" fill="#FFE27A" />
+    <path d="M24 27.5 L24 34.5 M40 27.5 L40 34.5" fill="none" stroke-width="1.8" />
+    <circle cx="29.5" cy="40.5" r="0.9" fill="#4A2A22" stroke="none" />
+    <circle cx="34.5" cy="40.5" r="0.9" fill="#4A2A22" stroke="none" />
+    <path d="M27 45 Q32 47.5 37 45" fill="none" stroke-width="1.2" />
+    <path d="M29 45.6 L29.8 47.6 L30.8 46" fill="#FFFBF0" stroke-width="0.8" />
+    <!-- étincelles de magie -->
+    <path d="M55 46 L56 49 L59 50 L56 51 L55 54 L54 51 L51 50 L54 49 Z" fill="#8B5CF6" stroke="none" />
+    <path d="M9 48 L9.7 50 L11.7 50.7 L9.7 51.4 L9 53.4 L8.3 51.4 L6.3 50.7 L8.3 50 Z" fill="#00C8E0" stroke="none" />
+  </g>
+</svg>

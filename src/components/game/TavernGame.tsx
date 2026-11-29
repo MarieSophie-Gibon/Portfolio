@@ -22,7 +22,7 @@ import { d20, pickWeighted, resolveRound, type RoundResult } from './combat';
  * Mini-jeu « La Taverne du d20 ».
  * Au repos : une figurine de l'aventurier posée sur le bureau, à côté du dé.
  * Au clic : un grimoire s'ouvre — page gauche = création du perso,
- * page droite = duels « Jan-Ken-D20 » (gobelin → ogre → dragon).
+ * page droite = duels « Jan-Ken-D20 » (gobelin → brigand → kobold → assassin → ogre).
  * ================================================================== */
 
 const STORAGE_KEY = 'sketchbook:adventurer';
@@ -248,7 +248,14 @@ function Rules() {
   return (
     <div className="space-y-3 text-[13px] text-ink">
       <p>
-        Trois duels vous attendent : un <b>gobelin</b>, un <b>ogre</b>… puis le <b>dragon</b>. À chaque échange, choisissez une action — l'ennemi en choisit une en secret.
+        {ENEMIES.length} duels vous attendent :{' '}
+        {ENEMIES.map((e, i) => (
+          <span key={e.id}>
+            {i > 0 && (i === ENEMIES.length - 1 ? '… puis ' : ', ')}
+            <b>{e.short}</b>
+          </span>
+        ))}
+        . À chaque échange, choisissez une action — l'ennemi en choisit une en secret. Observez-le : chacun a ses habitudes.
       </p>
       <ul className="space-y-1">
         {ACTIONS.map((act) => {
@@ -493,7 +500,7 @@ function Duel({ adventurer, onLockChange }: { adventurer: Adventurer; onLockChan
           {b.phase === 'victory' ? (
             <>
               <Crown className="h-8 w-8 fill-[#E9C877] text-[#7A5A12]" />
-              <p className="t-fantasy text-[18px] text-ink">Le dragon est vaincu !</p>
+              <p className="t-fantasy text-[18px] text-ink">Tous vos adversaires sont vaincus !</p>
               <p className="t-hand text-[19px] text-ink-soft">On chantera longtemps les exploits {adventurer.sex === 'femme' ? 'de la' : 'du'} {adventurerTitle(adventurer).toLowerCase()}.</p>
             </>
           ) : (

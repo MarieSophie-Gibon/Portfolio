@@ -70,7 +70,7 @@ export const CLASSES: ClassDef[] = [
   { id: 'voleur', label: { femme: 'Voleuse', homme: 'Voleur' }, stats: { attaque: 1, magie: 0, ruse: 4 }, hp: 4, perk: 'Chanceux : relance son premier 1 naturel du combat.' },
 ];
 
-export type EnemyId = 'gobelin' | 'ogre' | 'dragon';
+export type EnemyId = 'gobelin' | 'brigand' | 'kobold' | 'assassin' | 'ogre';
 
 export interface EnemyDef {
   id: EnemyId;
@@ -81,12 +81,23 @@ export interface EnemyDef {
   weights: Stats;
   /** Indice donné au joueur sur ses habitudes. */
   tell: string;
+  /** Nom court pour les phrases (« le kobold perd 1 PV »). */
+  short: string;
 }
 
+/**
+ * Ordre des duels = ordre du tableau. Chaque ennemi a une tendance lisible
+ * (son dessin et son indice doivent la trahir) :
+ *   gobelin → imprévisible · brigand → Attaque · kobold → Magie
+ *   assassin → Ruse · ogre → Attaque brutale (dernier duel).
+ * (Le dragon est réservé à un futur combat de boss.)
+ */
 export const ENEMIES: EnemyDef[] = [
-  { id: 'gobelin', name: 'Gobelin chapardeur', stats: { attaque: 0, magie: 0, ruse: 1 }, hp: 2, weights: { attaque: 2, magie: 1, ruse: 4 }, tell: 'Il ricane et cherche à vous prendre par surprise…' },
-  { id: 'ogre', name: 'Ogre des marais', stats: { attaque: 2, magie: 0, ruse: 0 }, hp: 3, weights: { attaque: 5, magie: 1, ruse: 1 }, tell: 'Il fait tournoyer une énorme massue.' },
-  { id: 'dragon', name: 'Dragon ancien', stats: { attaque: 1, magie: 2, ruse: 1 }, hp: 4, weights: { attaque: 2, magie: 3, ruse: 2 }, tell: "Ses écailles crépitent d'énergie arcanique." },
+  { id: 'gobelin', name: 'Gobelin chapardeur', short: 'le gobelin', stats: { attaque: 0, magie: 0, ruse: 1 }, hp: 2, weights: { attaque: 1, magie: 1, ruse: 1 }, tell: "Il gesticule dans tous les sens : impossible de deviner ce qu'il va faire." },
+  { id: 'brigand', name: 'Brigand des grands chemins', short: 'le brigand', stats: { attaque: 2, magie: 0, ruse: 0 }, hp: 2, weights: { attaque: 4, magie: 1, ruse: 2 }, tell: 'Il dégaine son sabre et fonce droit sur vous.' },
+  { id: 'kobold', name: 'Kobold sorcier', short: 'le kobold', stats: { attaque: 0, magie: 2, ruse: 0 }, hp: 2, weights: { attaque: 1, magie: 4, ruse: 2 }, tell: 'Des runes crépitent au bout de ses griffes…' },
+  { id: 'assassin', name: 'Assassin de la guilde', short: "l'assassin", stats: { attaque: 0, magie: 0, ruse: 3 }, hp: 3, weights: { attaque: 1, magie: 1, ruse: 5 }, tell: "Il se fond dans l'ombre… où est-il passé ?" },
+  { id: 'ogre', name: 'Ogre des marais', short: "l'ogre", stats: { attaque: 3, magie: 0, ruse: 0 }, hp: 3, weights: { attaque: 5, magie: 1, ruse: 1 }, tell: 'Il fait tournoyer une énorme massue.' },
 ];
 
 export const DEFAULT_ADVENTURER: Adventurer = { sex: 'femme', race: 'elfe', classId: 'magicien' };

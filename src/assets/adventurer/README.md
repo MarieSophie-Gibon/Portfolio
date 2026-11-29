@@ -12,7 +12,10 @@ Chaque fichier est un calque autonome. L'avatar les empile dans cet ordre :
 | 6     | `race-top/<race>.svg`          | par-dessus les cheveux (cornes…)   |
 | 7     | `headgear/<classe>.svg`        | couvre-chef de classe              |
 
-Ennemis : `enemies/<id>.svg` (cadre 64 × 64).
+Ennemis : `enemies/<id>.svg` (cadre 64 × 64) — gobelin, brigand, kobold,
+assassin, ogre. `dragon.svg` est gardé de côté pour un futur combat de boss.
+Le dessin doit trahir la tendance de l'ennemi (voir `ENEMIES`) : c'est l'indice
+qui permet au joueur de deviner son coup.
 
 Les identifiants (`elfe`, `long`, `magicien`…) sont ceux de
 `src/components/game/adventurerData.ts`. **Un calque absent est ignoré** :
